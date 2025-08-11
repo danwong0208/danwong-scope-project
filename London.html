@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>London - Via City Go</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" />
+  <style>
+    html {
+  scroll-behavior: smooth;
+}
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans TC', 'Arial', sans-serif;
+      background: #fff;
+      color: #222;
+      padding-top: 148px;
+    }
+    .top-bar {
+      position: fixed; top: 0; left: 0; width: 100%; height: 40px;
+      background: #111; color: #fff; overflow: hidden;
+      font-size: 0.88rem; z-index: 1100; line-height: 40px;
+    }
+    .scrolling-text {
+      white-space: nowrap; display: inline-block; position: absolute;
+      will-change: transform; left: 50%; transform: translateX(-50%);
+      animation: scrolling 30s linear infinite; font-size: 1rem; line-height: 40px;
+    }
+    @keyframes scrolling {
+      0% { left: 55%; transform: translateX(-55%); }
+      100% { left: -80%; transform: translateX(0); }
+    }
+    .center-logo {
+  position: fixed;
+  top: 40px;
+  left: 0;
+  width: 100%;
+  height: 60px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #fff;
+  z-index: 1095;
+}
+.center-logo a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+.center-logo img {
+  height: 40px;
+  max-height: 40px;
+  width: auto;
+  max-width: 90%;
+  display: block;
+}
+@media (max-width:700px) {
+  .center-logo img {
+    height: auto;
+    width: 60%;
+    max-height: none;
+    min-height: 32px;
+  }
+}
+    .top-menu {
+      position: fixed; top: 100px; left: 0; width: 100%; height: 48px;
+      background: #f6f6f6; text-align: center; z-index: 1090;
+      display: block; padding: 0; box-sizing: border-box;
+    }
+    .top-menu ul { list-style: none; display: inline-block; padding: 0; margin: 0; vertical-align: middle; height: 100%; }
+    .top-menu li { display: inline-block; margin: 0 18px; }
+    .top-menu a {
+      display: inline-block; line-height: 48px; text-decoration: none; color: #222;
+      font-weight: bold; padding: 0 12px; border-radius: 20px; transition: background 0.3s, color 0.3s;
+    }
+    .top-menu a:hover, .top-menu a:focus { background: #222; color: #fff; }
+    .hamburger { display: none; }
+    @media (max-width:700px) {
+      .hamburger {
+        display: flex; font-size: 2rem; cursor: pointer; color: #222; background: none;
+        border: none; outline: none; width: 48px; height: 48px;
+        align-items: center; justify-content: center; margin-left: auto; z-index: 1101;
+        padding: 0; line-height: 1;
+      }
+      .hamburger:focus { color: #555; }
+      .hamburger.active::before { content: '✕'; font-size: 2.2rem; color: #222; display: block; text-align: center; line-height: 1; }
+      .hamburger.active span { display: none; }
+      .hamburger span { display: block; font-size: 2rem; line-height: 1; }
+      .top-menu { display: flex; align-items: center; padding: 0 20px; }
+      .top-menu ul {
+        display: none; flex-direction: column; position: fixed; top: 148px; left: 0; width: 100vw; background: #f6f6f6;
+        border-radius: 0 0 8px 8px; margin: 0; padding: 0; box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+        z-index: 1080; max-height: 0; overflow: hidden; overflow-y: auto; transition: max-height 0.3s ease, padding 0.3s ease;
+      }
+      .top-menu ul.show { display: flex; max-height: 999px; padding-top: 8px; padding-bottom: 5px; }
+      .top-menu li { margin: 10px 0; text-align: center; display: block; }
+      .top-menu a { padding: 12px 24px; display: block; }
+    }
+    .page-title { max-width: 1280px; margin: 100px auto 40px auto; font-size: 3rem; font-weight: bold; text-align: center; color: #222; user-select: none; letter-spacing: 1px; }
+    .page-title span[role="img"] {
+      font-size: 1.3em;
+      vertical-align: middle;
+      margin: 0 0.08em;
+    }
+    @media (max-width:700px) { .page-title { font-size: 2rem; margin: 80px auto 32px auto; padding: 0 20px; } }
+
+    /* Grid Gallery with Hover Effects */
+    .photo-gallery {
+      max-width: 1280px;
+      margin: 0 auto 48px auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      padding: 0 20px;
+    }
+    .photo-gallery .photo-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+    .photo-gallery .photo-item img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+      border-radius: 16px;
+      transition: transform 0.3s ease;
+    }
+    .photo-gallery .photo-item:hover,
+    .photo-gallery .photo-item:focus-within {
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+      transform: scale(1.03);
+      z-index: 10;
+    }
+    .photo-gallery .photo-item:hover img,
+    .photo-gallery .photo-item:focus-within img {
+      transform: scale(1.1);
+    }
+
+    /* Photo title overlay */
+    .photo-gallery .photo-item {
+      position: relative;
+    }
+    .photo-title {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 8px 12px;
+      color: #fff;
+      font-weight: bold;
+      font-size: 1rem;
+      background: rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+      box-sizing: border-box;
+      border-bottom-left-radius: 16px;
+      border-bottom-right-radius: 16px;
+    }
+    .photo-gallery .photo-item:hover .photo-title,
+    .photo-gallery .photo-item:focus-within .photo-title {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Responsive: tablet and mobile */
+    @media (max-width: 1024px) {
+      .photo-gallery {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+      .photo-gallery .photo-item img {
+        height: 180px;
+      }
+    }
+    @media (max-width: 700px) {
+      .photo-gallery {
+        grid-template-columns: 1fr;
+        padding: 0 10px;
+      }
+      .photo-gallery .photo-item img {
+        height: 220px;
+      }
+    }
+
+    /* Website Intro */
+    .intro-text {
+      padding: 32px 5vw 24px;
+      text-align: center;
+      font-size: 1rem;
+      color: #444;
+    }
+
+    /* Live YouTube container - updated responsive */
+    .live-youtube-container {
+      position: relative;
+      padding-bottom: 56.25%; /* 16:9 */
+      height: 0;
+      max-width: 1280px;
+      margin: 0 auto 48px auto;
+      background: #111;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.10);
+    }
+    .live-youtube-container iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100% !important;
+      height: 100% !important;
+      border: none;
+      border-radius: 12px;
+      display: block;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    .blog-section {
+      max-width: 1280px;
+      margin: 0 auto 48px auto;
+      padding: 0 20px;
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: 
+        linear-gradient(rgba(255,255,255,0.94), rgba(255,255,255,0.92)),
+        url('./London/london sights bg.png') center/cover no-repeat;
+    }
+    .blog-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('./London/london bus bg.jpg') center/cover no-repeat;
+      opacity: 0.25;
+      z-index: 0;
+      border-radius: 14px;
+      pointer-events: none;
+    }
+    .blog-section > * { position: relative; z-index: 1; }
+    .blog-section h2 { font-size: 2rem; font-weight: bold; margin-bottom: 20px; color: #222; user-select: none; }
+    .food-list { list-style: disc inside; font-size: 1.1rem; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding-left: 12px; }
+    .food-list li { margin-bottom: 10px; }
+    .info-blocks {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 28px;
+      max-width: 1280px;
+      margin: 0 auto 64px auto;
+      padding: 0 20px;
+    }
+    .info-block {
+      background: #f6f6f6;
+      padding: 18px 24px;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      color: #222;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    .info-block h3 {
+      font-size: 1.4rem;
+      margin-bottom: 12px;
+      font-weight: bold;
+      user-select: none;
+      border-bottom: 2px solid #ff8f1f;
+      padding-bottom: 6px;
+      color: #ff8f1f;
+    }
+    @media (max-width: 640px) {
+      .info-blocks {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(4, auto);
+        gap: 20px;
+        max-width: 95vw;
+      }
+    }
+    .map-container { max-width: 1280px; height: 480px; margin: 0 auto 48px auto; padding: 0 20px; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.1);}
+    .map-container iframe { border: 0; width: 100%; height: 100%; border-radius: 12px; }
+    .useful-links { max-width: 1280px; margin: 0 auto 64px auto; padding: 0 20px; }
+    .useful-links h2 { font-size: 2rem; font-weight: bold; margin-bottom: 12px; user-select: none; color: #222; }
+    .useful-links ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 18px 32px; }
+    .useful-links li { font-size: 1rem; }
+    .useful-links a { color: #0066cc; text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s; }
+    .useful-links a:hover, .useful-links a:focus { border-color: #0066cc; outline: none; }
+    @media (max-width: 900px) {
+      .useful-links ul { justify-content: center; }
+    }
+    @media (max-width: 700px) {
+      .footer-content { flex-direction: column; gap: 8px; }
+      .footer-right { text-align: center; width: 100%; }
+    }
+    footer {
+      background: #111; color: #fff; width: 100%; padding-top: 16px; font-size: 1rem; margin-top: 48px;
+    }
+    .footer-content {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 6vw; flex-wrap: wrap; gap: 12px;
+    }
+    .footer-left a, .footer-right a {
+      color: #fff; padding: 0 10px; font-size: 1.2rem; transition: color 0.2s; text-decoration: none; cursor: pointer;
+    }
+    .footer-left a:hover { color: #ff8f1f; }
+    .footer-right { font-size: 1rem;}
+    .footer-bottom { text-align: center; font-size: 0.95rem; margin-top: 14px; padding-bottom: 20px; color: #bbb; width: 100%; }
+    #backToTop {
+      position: fixed; right: 28px; bottom: 34px; width: 48px; height: 48px; background: #222; color: #fff;
+      border: none; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 2rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.13); z-index: 2000; cursor: pointer; transition: opacity 0.3s, background 0.2s; opacity: 0.8;
+    }
+    #backToTop:hover, #backToTop:focus { background: #ff8f1f; opacity: 1; outline: none; }
+    @media (max-width: 700px) {
+      #backToTop { width: 38px; height: 38px; right: 14px; bottom: 16px; font-size: 1.3rem; }
+    }
+    .modal {
+      display: none;
+      position: fixed; z-index: 3000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto;
+      background-color: rgba(0,0,0,0.5); backdrop-filter: blur(2px);
+      justify-content: center; align-items: center; padding: 1rem; box-sizing: border-box;
+    }
+    .modal.show { display: flex; }
+    .modal-content {
+      background-color: #fff; padding: 20px 30px; border-radius: 10px; max-width: 480px; width: 90%; position: relative;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15); font-size: 1rem; color: #222; line-height: 1.5; font-family: 'Arial', sans-serif;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .close-btn {
+      position: absolute; top: 12px; right: 16px; background: transparent; border: none;
+      font-size: 2rem; color: #666; cursor: pointer; line-height: 1; font-weight: bold; transition: color 0.3s;
+    }
+    .close-btn:hover, .close-btn:focus { color: #ff8f1f; outline: none; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="scrolling-text">
+      歡迎來到我們的旅行網站。探索世界，分享旅程，尋找靈感，規劃完美的旅行路線。
+    </div>
+  </div>
+  <div class="center-logo">
+  <a href="./index.html">
+    <img src="./logo-1.png" alt="Site Logo" />
+  </a>
+</div>
+  <nav class="top-menu" role="navigation" aria-label="主選單">
+    <ul id="menu-list">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="Tokyo.html">Tokyo</a></li>
+      <li><a href="Taipei.html">Taipei</a></li>
+      <li><a href="London.html">London</a></li>
+      <li><a href="New York.html">New York</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-controls="menu-list" aria-expanded="false" aria-label="切換選單">
+      <span>&#9776;</span>
+    </button>
+  </nav>
+
+  <!-- page title emoji -->
+  <h1 class="page-title">
+    <span aria-label="Big Ben" role="img">🕰️</span>
+    <span aria-label="Double Decker Bus" role="img">🚌</span>
+    London
+    <span aria-label="London Eye" role="img">🎡</span>
+    <span aria-label="Red Telephone Booth" role="img">☎️</span>
+  </h1>
+
+  <!-- Photo Gallery Grid -->
+  <section class="photo-gallery" aria-label="London travel photos">
+    <div class="photo-item" tabindex="0">
+      <img src="./London/3001.jpg" alt="St Paul's Cathedral" />
+      <div class="photo-title">St Paul's Cathedral</div>
+    </div>
+    <div class="photo-item" tabindex="0">
+      <img src="./London/3002.jpg" alt="Buckingham Palace" />
+      <div class="photo-title">Buckingham Palace</div>
+    </div>
+    <div class="photo-item" tabindex="0">
+      <img src="./London/3003.jpg" alt="Tower Bridge" />
+      <div class="photo-title">Tower Bridge</div>
+    </div>
+    <div class="photo-item" tabindex="0">
+      <img src="./London/3004.jpg" alt="Hyde Park" />
+      <div class="photo-title">Hyde Park</div>
+    </div>
+  </section>
+
+  <!-- Website Intro -->
+  <section class="intro-text">
+    <div>
+      倫敦，匯聚歐洲古典與現代設計的英倫城市。<br>
+      不論是泰晤士河畔的倫敦眼，大笨鐘、白金漢宮或大英博物館，倫敦蘊藏豐富歷史與藝術。<br>
+      漫步於市區，可感受多元文化、音樂劇場、創意市集與國際美食，<br>
+      適合熱愛文化探險的旅人。
+    </div>
+  </section>
+
+  <!-- London bus ride live cam 24/7 -->
+  <div class="live-youtube-container" aria-label="倫敦巴士實況直播">
+    <iframe 
+      src="https://www.youtube.com/embed/AEUYWH_akqk"
+      title="LONDON Bus Rides 🔴 24/7 LIVE Chat"
+      frameborder="0"
+      allowfullscreen 
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      referrerpolicy="strict-origin-when-cross-origin"
+    ></iframe>
+  </div>
+
+  <!-- Blog: 倫敦必去景點 -->
+  <section class="blog-section" id="blog-section" aria-labelledby="blogTitle">
+    <h2 id="blogTitle">倫敦必去景點</h2>
+    <ul class="food-list">
+      <li>倫敦眼（London Eye）－觀賞大倫敦全景的摩天觀景輪。</li>
+      <li>大笨鐘（Big Ben）－英國象徵的鐘樓，維多利亞時代的建築奇蹟。</li>
+      <li>白金漢宮（Buckingham Palace）－英國女王的官方居所及換崗儀式。</li>
+      <li>大英博物館（British Museum）－世界級博物館，收藏豐富多元。</li>
+      <li>倫敦塔（Tower of London）－古老皇宮兼國家寶藏所在地。</li>
+      <li>泰晤士河遊船（Thames River Cruise）－乘船欣賞多座城中地標。</li>
+      <li>碎片大廈（The Shard）－西歐最高摩天大樓，觀景平台視野極佳。</li>
+      <li>科芬園（Covent Garden）－充滿創意市集與街頭藝人表演的熱鬧區域。</li>
+    </ul>
+  </section>
+
+  <!-- 4 key info -->
+  <section class="info-blocks" aria-label="倫敦重要資訊">
+    <article class="info-block" tabindex="0">
+      <h3>倫敦歷史</h3>
+      <p>倫敦坐落在泰晤士河畔，擁有兩千多年歷史，從羅馬時代Londinium到今日首都，見證王朝興衰與多元文化融合。著名歷史遺跡如倫敦塔、白金漢宮與西敏寺，凝聚著英國的輝煌與傳承。探索倫敦的街區巷弄，即能感受古典與現代交錯的歷史氛圍。</p>
+    </article>
+    <article class="info-block" tabindex="0">
+      <h3>倫敦文化</h3>
+      <p>倫敦是世界文化藝術重鎮，不僅擁有大英博物館、國家美術館等豐富藏品，還是音樂、戲劇、時尚設計的搖籃。無論是西區的百老匯劇院、街頭藝人表演，還是多元的移民文化，美食、美術、創意設計在這座城市交織，賦予倫敦獨特的人文魅力。</p>
+    </article>
+    <article class="info-block" tabindex="0">
+      <h3>倫敦景點</h3>
+      <p>倫敦擁有琳琅滿目的旅遊景點，包括倫敦眼、泰晤士河遊船、聖保羅大教堂和現代感十足的碎片大廈。白金漢宮儀仗交接、柯芬園市集、美麗的海德公園都是不可錯過的地標。無論賞歷史建築，還是體驗潮流購物，都能讓旅人流連忘返。</p>
+    </article>
+    <article class="info-block" tabindex="0">
+      <h3>倫敦實用資訊</h3>
+      <p>遊覽倫敦交通便利，可購買牡蠣卡（Oyster Card）搭乘地鐵、巴士或火車。英國氣候多變，記得隨身攜帶雨具。多數餐廳、商店支援信用卡，城市內免費Wi-Fi普及。倫敦是一個多元文化城市，英語通用，主要景點設有旅客服務與中英文標示，旅遊安心便利。</p>
+    </article>
+  </section>
+
+  <!-- 倫敦地圖 -->
+  <section class="map-container" aria-label="倫敦地圖">
+    <iframe 
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d19882.64430240945!2d-0.14892420000514502!3d51.50732109882857!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x48761cb2460237c3%3A0x3122c5563d106ec9!2z5Lit5aSu5biC6KaB5bCP6YeN5aSn6YO95Zyw6I635pys5Zyw5paH5Yy66KeS!5e0!3m2!1szh-TW!2suk!4v1689249600000" 
+      loading="lazy" allowfullscreen title="London map">
+    </iframe>
+  </section>
+
+  <!-- Useful Links -->
+  <section class="useful-links" aria-label="倫敦旅遊實用網站連結">
+    <h2>實用網站連結</h2>
+    <ul>
+      <li><a href="https://visitlondon.com" target="_blank" rel="noopener">Visit London - 官方旅遊網站</a></li>
+      <li><a href="https://tfl.gov.uk" target="_blank" rel="noopener">Transport for London (地鐵與巴士)</a></li>
+      <li><a href="https://www.britishmuseum.org" target="_blank" rel="noopener">大英博物館</a></li>
+      <li><a href="https://www.london.gov.uk" target="_blank" rel="noopener">London.gov.uk - 官方城市資訊</a></li>
+      <li><a href="https://www.londonpass.com" target="_blank" rel="noopener">London Pass - 景點通票</a></li>
+      <li><a href="https://www.timeout.com/london" target="_blank" rel="noopener">Time Out London - 活動與美食指南</a></li>
+      <li><a href="https://www.royalparks.org.uk" target="_blank" rel="noopener">皇家公園</a></li>
+      <li><a href="https://www.justpark.com" target="_blank" rel="noopener">JustPark - 倫敦停車指南</a></li>
+    </ul>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-left">
+        <a href="https://www.facebook.com/danwong0208" target="_blank" rel="noopener" aria-label="Facebook">
+          <i class="fab fa-facebook-f"></i>
+        </a>
+        <a href="https://www.instagram.com/danwong28/" target="_blank" rel="noopener" aria-label="Instagram">
+          <i class="fab fa-instagram"></i>
+        </a>
+        <a href="https://www.youtube.com/@DanWong0208" target="_blank" rel="noopener" aria-label="YouTube">
+          <i class="fab fa-youtube"></i>
+        </a>
+      </div>
+      <div class="footer-right">
+        <a href="#" id="aboutUsBtn" aria-haspopup="dialog" aria-controls="aboutUsModal">About Us</a> |
+        <a href="mailto:danwong0208@gmail.com" aria-label="Contact email">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">Copyright by SCOPE Project 2025</div>
+  </footer>
+  <button id="backToTop" aria-label="回到頂部"><i class="fas fa-arrow-up"></i></button>
+  <div id="aboutUsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true" tabindex="-1">
+    <div class="modal-content">
+      <button class="close-btn" id="closeModalBtn" aria-label="Close About Us">&times;</button>
+      <h2 id="modalTitle">Welcome to ViaCityGo!</h2>
+      <p>
+        Hello and thank you for visiting ViaCityGo, your source for inspiration and tips to explore the world’s most exciting destinations. Whether you are planning your first trip or your next adventure, our curated guides and travel stories will help you discover unique experiences and create unforgettable memories.
+      </p>
+    </div>
+  </div>
+  <script>
+    const hamburger = document.getElementById('hamburger');
+    const menuList = document.getElementById('menu-list');
+    hamburger.addEventListener('click', () => {
+      const expanded = hamburger.getAttribute('aria-expanded') === 'true';
+      hamburger.setAttribute('aria-expanded', !expanded);
+      hamburger.classList.toggle('active');
+      menuList.classList.toggle('show');
+    });
+    const backToTop = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      backToTop.style.display = window.scrollY > 260 ? 'flex' : 'none';
+    });
+    backToTop.addEventListener('click', () => window.scrollTo({top:0, behavior:"smooth"}));
+    const aboutUsBtn = document.getElementById('aboutUsBtn');
+    const aboutUsModal = document.getElementById('aboutUsModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    function openModal() {
+      aboutUsModal.classList.add('show');
+      aboutUsModal.setAttribute('aria-hidden', 'false');
+      aboutUsModal.focus();
+    }
+    function closeModal() {
+      aboutUsModal.classList.remove('show');
+      aboutUsModal.setAttribute('aria-hidden', 'true');
+      aboutUsBtn.focus();
+    }
+    aboutUsBtn.addEventListener('click', (e) => { e.preventDefault(); openModal(); });
+    closeModalBtn.addEventListener('click', closeModal);
+    aboutUsModal.addEventListener('click', (e) => { if(e.target===aboutUsModal) closeModal(); });
+    document.addEventListener('keydown', e => { if(e.key==='Escape' && aboutUsModal.classList.contains('show')) closeModal(); });
+
+    const contactLink = document.querySelector('a[href^="mailto:"]');
+if (contactLink) {
+  contactLink.addEventListener('click', function(e) {
+    setTimeout(() => {
+      if (navigator.clipboard) {
+        if (confirm('若未啟動郵件程式，是否要複製信箱？')) {
+          navigator.clipboard.writeText('danwong0208@gmail.com');
+          alert('已複製信箱到剪貼簿！');
+        }
+      } else {
+        alert('若未啟動郵件程式，請手動複製信箱：danwong0208@gmail.com');
+      }
+    }, 600);
+  });
+}
+
+  </script>
+</body>
+</html>

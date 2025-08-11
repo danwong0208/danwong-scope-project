@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Taipei - Via City Go</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" />
+  <style>
+    html {
+  scroll-behavior: smooth;
+}
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans TC', 'Arial', sans-serif;
+      background: #fff;
+      color: #222;
+      padding-top: 148px;
+    }
+    .top-bar {
+      position: fixed; top: 0; left: 0; width: 100%; height: 40px;
+      background: #111; color: #fff; overflow: hidden;
+      font-size: 0.88rem; z-index: 1100; line-height: 40px;
+    }
+    .scrolling-text {
+      white-space: nowrap; display: inline-block; position: absolute;
+      will-change: transform; left: 50%; transform: translateX(-50%);
+      animation: scrolling 30s linear infinite; font-size: 1rem; line-height: 40px;
+    }
+    @keyframes scrolling {
+      0% { left: 55%; transform: translateX(-55%); }
+      100% { left: -80%; transform: translateX(0); }
+    }
+    .center-logo {
+  position: fixed;
+  top: 40px;
+  left: 0;
+  width: 100%;
+  height: 60px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #fff;
+  z-index: 1095;
+}
+.center-logo a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+.center-logo img {
+  height: 40px;
+  max-height: 40px;
+  width: auto;
+  max-width: 90%;
+  display: block;
+}
+@media (max-width:700px) {
+  .center-logo img {
+    height: auto;
+    width: 60%;
+    max-height: none;
+    min-height: 32px;
+  }
+}
+    .top-menu {
+      position: fixed; top: 100px; left: 0; width: 100%; height: 48px;
+      background: #f6f6f6; text-align: center; z-index: 1090;
+      display: block; padding: 0; box-sizing: border-box;
+    }
+    .top-menu ul { list-style: none; display: inline-block; padding: 0; margin: 0; vertical-align: middle; height: 100%; }
+    .top-menu li { display: inline-block; margin: 0 18px; }
+    .top-menu a {
+      display: inline-block; line-height: 48px; text-decoration: none; color: #222;
+      font-weight: bold; padding: 0 12px; border-radius: 20px; transition: background 0.3s, color 0.3s;
+    }
+    .top-menu a:hover, .top-menu a:focus { background: #222; color: #fff; }
+    .hamburger { display: none; }
+    @media (max-width:700px) {
+      .hamburger {
+        display: flex; font-size: 2rem; cursor: pointer; color: #222; background: none;
+        border: none; outline: none; width: 48px; height: 48px;
+        align-items: center; justify-content: center; margin-left: auto; z-index: 1101;
+        padding: 0; line-height: 1;
+      }
+      .hamburger:focus { color: #555; }
+      .hamburger.active::before { content: '✕'; font-size: 2.2rem; color: #222; display: block; text-align: center; line-height: 1; }
+      .hamburger.active span { display: none; }
+      .hamburger span { display: block; font-size: 2rem; line-height: 1; }
+      .top-menu { display: flex; align-items: center; padding: 0 20px; }
+      .top-menu ul {
+        display: none; flex-direction: column; position: fixed; top: 148px; left: 0; width: 100vw; background: #f6f6f6;
+        border-radius: 0 0 8px 8px; margin: 0; padding: 0; box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+        z-index: 1080; max-height: 0; overflow: hidden; overflow-y: auto; transition: max-height 0.3s ease, padding 0.3s ease;
+      }
+      .top-menu ul.show { display: flex; max-height: 999px; padding-top: 8px; padding-bottom: 5px; }
+      .top-menu li { margin: 10px 0; text-align: center; display: block; }
+      .top-menu a { padding: 12px 24px; display: block; }
+    }
+    .page-title { max-width: 1280px; margin: 100px auto 40px auto; font-size: 3rem; font-weight: bold; text-align: center; color: #222; user-select: none; letter-spacing: 1px; }
+    .page-title span[role="img"] {
+      font-size: 1.3em;
+      vertical-align: middle;
+      margin: 0 0.08em;
+    }
+
+    /* Grid Gallery with Hover Effects */
+    .photo-gallery {
+      max-width: 1280px;
+      margin: 0 auto 48px auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      padding: 0 20px;
+    }
+    .photo-gallery .photo-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+    .photo-gallery .photo-item img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+      border-radius: 16px;
+      transition: transform 0.3s ease;
+    }
+    .photo-gallery .photo-item:hover,
+    .photo-gallery .photo-item:focus-within {
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+      transform: scale(1.03);
+      z-index: 10;
+    }
+    .photo-gallery .photo-item:hover img,
+    .photo-gallery .photo-item:focus-within img {
+      transform: scale(1.1);
+    }
+
+    /* Photo title overlay */
+    .photo-gallery .photo-item {
+      position: relative;
+    }
+    .photo-title {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 8px 12px;
+      color: #fff;
+      font-weight: bold;
+      font-size: 1rem;
+      background: rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+      box-sizing: border-box;
+      border-bottom-left-radius: 16px;
+      border-bottom-right-radius: 16px;
+    }
+    .photo-gallery .photo-item:hover .photo-title,
+    .photo-gallery .photo-item:focus-within .photo-title {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Responsive: tablet and mobile */
+    @media (max-width: 1024px) {
+      .photo-gallery {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+      .photo-gallery .photo-item img {
+        height: 180px;
+      }
+    }
+    @media (max-width: 700px) {
+      .photo-gallery {
+        grid-template-columns: 1fr;
+        padding: 0 10px;
+      }
+      .photo-gallery .photo-item img {
+        height: 220px;
+      }
+    }
+
+    /* Website Intro */
+    .intro-text {
+      padding: 32px 5vw 24px;
+      text-align: center;
+      font-size: 1rem;
+      color: #444;
+    }
+
+    @media (max-width:700px) { .page-title { font-size: 2rem; margin: 80px auto 32px auto; padding: 0 20px; } }
+    .live-youtube-container { position: relative; padding-bottom: 56.25%; height: 0; margin: 0 auto 48px auto; max-width: 1280px; }
+    .live-youtube-container iframe {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;
+      border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    .blog-section {
+      max-width: 1280px;
+      margin: 0 auto 48px auto;
+      padding: 0 20px;
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: 
+        linear-gradient(rgba(255,255,255,0.94), rgba(255,255,255,0.92)),
+        url('./Taipei/taipei dining bg.png') center/cover no-repeat;
+    }
+    .blog-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('./Taipei/taipei mkt bg.webp') center/cover no-repeat;
+      opacity: 0.25;
+      z-index: 0;
+      border-radius: 14px;
+      pointer-events: none;
+    }
+    .blog-section > * { position: relative; z-index: 1; }
+    .blog-section h2 { font-size: 2rem; font-weight: bold; margin-bottom: 20px; color: #222; user-select: none; }
+    .food-list { list-style: disc inside; font-size: 1.1rem; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding-left: 12px; }
+    .food-list li { margin-bottom: 10px; }
+    .info-blocks {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 28px;
+      max-width: 1280px;
+      margin: 0 auto 64px auto;
+      padding: 0 20px;
+    }
+    .info-block {
+      background: #f6f6f6;
+      padding: 18px 24px;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      color: #222;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    .info-block h3 {
+      font-size: 1.4rem;
+      margin-bottom: 12px;
+      font-weight: bold;
+      user-select: none;
+      border-bottom: 2px solid #ff8f1f;
+      padding-bottom: 6px;
+      color: #ff8f1f;
+    }
+    @media (max-width: 640px) {
+      .info-blocks {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(4, auto);
+        gap: 20px;
+        max-width: 95vw;
+      }
+    }
+    .map-container { max-width: 1280px; height: 480px; margin: 0 auto 48px auto; padding: 0 20px; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.1);}
+    .map-container iframe { border: 0; width: 100%; height: 100%; border-radius: 12px; }
+    .useful-links { max-width: 1280px; margin: 0 auto 64px auto; padding: 0 20px; }
+    .useful-links h2 { font-size: 2rem; font-weight: bold; margin-bottom: 12px; user-select: none; color: #222; }
+    .useful-links ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 18px 32px; }
+    .useful-links li { font-size: 1rem; }
+    .useful-links a { color: #0066cc; text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s; }
+    .useful-links a:hover, .useful-links a:focus { border-color: #0066cc; outline: none; }
+    @media (max-width: 900px) {
+      .useful-links ul { justify-content: center; }
+    }
+    @media (max-width: 700px) {
+      .footer-content { flex-direction: column; gap: 8px; }
+      .footer-right { text-align: center; width: 100%; }
+    }
+    footer {
+      background: #111; color: #fff; width: 100%; padding-top: 16px; font-size: 1rem; margin-top: 48px;
+    }
+    .footer-content {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 6vw; flex-wrap: wrap; gap: 12px;
+    }
+    .footer-left a, .footer-right a {
+      color: #fff; padding: 0 10px; font-size: 1.2rem; transition: color 0.2s; text-decoration: none; cursor: pointer;
+    }
+    .footer-left a:hover { color: #ff8f1f; }
+    .footer-right { font-size: 1rem;}
+    .footer-bottom { text-align: center; font-size: 0.95rem; margin-top: 14px; padding-bottom: 20px; color: #bbb; width: 100%; }
+    #backToTop {
+      position: fixed; right: 28px; bottom: 34px; width: 48px; height: 48px; background: #222; color: #fff;
+      border: none; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 2rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.13); z-index: 2000; cursor: pointer; transition: opacity 0.3s, background 0.2s; opacity: 0.8;
+    }
+    #backToTop:hover, #backToTop:focus { background: #ff8f1f; opacity: 1; outline: none; }
+    @media (max-width: 700px) {
+      #backToTop { width: 38px; height: 38px; right: 14px; bottom: 16px; font-size: 1.3rem; }
+    }
+    .modal {
+      display: none;
+      position: fixed; z-index: 3000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto;
+      background-color: rgba(0,0,0,0.5); backdrop-filter: blur(2px);
+      justify-content: center; align-items: center; padding: 1rem; box-sizing: border-box;
+    }
+    .modal.show { display: flex; }
+    .modal-content {
+      background-color: #fff; padding: 20px 30px; border-radius: 10px; max-width: 480px; width: 90%; position: relative;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15); font-size: 1rem; color: #222; line-height: 1.5; font-family: 'Arial', sans-serif;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .close-btn {
+      position: absolute; top: 12px; right: 16px; background: transparent; border: none;
+      font-size: 2rem; color: #666; cursor: pointer; line-height: 1; font-weight: bold; transition: color 0.3s;
+    }
+    .close-btn:hover, .close-btn:focus { color: #ff8f1f; outline: none; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="scrolling-text">
+      歡迎來到我們的旅行網站。探索世界，分享旅程，尋找靈感，規劃完美的旅行路線。
+    </div>
+  </div>
+  <div class="center-logo">
+  <a href="./index.html">
+    <img src="./logo-1.png" alt="Site Logo" />
+  </a>
+</div>
+  <nav class="top-menu" role="navigation" aria-label="主選單">
+    <ul id="menu-list">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="Tokyo.html">Tokyo</a></li>
+      <li><a href="Taipei.html">Taipei</a></li>
+      <li><a href="London.html">London</a></li>
+      <li><a href="New York.html">New York</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-controls="menu-list" aria-expanded="false" aria-label="切換選單">
+      <span>&#9776;</span>
+    </button>
+  </nav>
+
+  <!-- page title emoji -->
+  <h1 class="page-title">
+    <span aria-label="Scooter" role="img">🛵</span>
+    <span aria-label="Noodle Soup" role="img">🍜</span>
+    Taipei
+    <span aria-label="Cityscape" role="img">🏙️</span>
+    <span aria-label="Lantern" role="img">🏮</span>
+  </h1>
+
+  <!-- Photo Gallery Grid -->
+  <section class="photo-gallery" aria-label="Taipei travel photos">
+    <div class="photo-item" tabindex="0">
+      <img src="./Taipei/2001.jpg" alt="國立故宮博物院" />
+      <div class="photo-title">國立故宮博物院</div>
+    </div>
+    <div class="photo-item" tabindex="0">
+      <img src="./Taipei/2002.jpg" alt="龍山寺" />
+      <div class="photo-title">龍山寺</div>
+    </div>
+    <div class="photo-item" tabindex="0">
+      <img src="./Taipei/2003.jpg" alt="北投溫泉" />
+      <div class="photo-title">北投溫泉</div>
+    </div>
+    <div class="photo-item" tabindex="0">
+      <img src="./Taipei/2004.jpg" alt="士林夜市" />
+      <div class="photo-title">士林夜市</div>
+    </div>
+  </section>
+
+  <!-- Website Intro -->
+  <section class="intro-text">
+    <div>
+      台北，一座充滿人情味的美食之都。<br>
+      夜市小吃、特色早午餐、文青咖啡廳，加上溫泉山林與城市綠地，<br>
+      如陽明山、象山等，都在短距離內可輕鬆探索。<br>
+      從故宮博物院到101摩天大樓，台北串連過去與未來，是極富活力與創意的旅遊城市。
+    </div>
+  </section>
+
+  <!-- 象山看台北實況直播 -->
+  <div class="live-youtube-container" aria-label="象山看台北即時直播">
+    <iframe 
+      src="https://www.youtube.com/embed/z_fY1pj1VBw?list=PLtPJtE4_gezcIXkVoH0pzSqqjN6FSjMHF"
+      title="【Taipei Live Cam】象山看台北 - 4K即時影像 | 台北景點 | 台北一日遊 | 台北天氣"
+      frameborder="0"
+      allowfullscreen 
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      referrerpolicy="strict-origin-when-cross-origin">
+    </iframe>
+  </div>
+
+  <!-- Blog: 台北夜市精選 -->
+  <section class="blog-section" id="blog-section" aria-labelledby="blogTitle">
+    <h2 id="blogTitle">台北夜市精選</h2>
+    <ul class="food-list">
+      <li>士林夜市 — 台北最大且最知名的夜市，集合小吃、遊戲與購物。</li>
+      <li>饒河街夜市 — 以胡椒餅與多元台灣小吃聞名，老字號夜市體驗。</li>
+      <li>寧夏夜市 — 傳統夜市，海鮮、蚵仔煎、鹹酥雞必嚐。</li>
+      <li>通化街夜市（臨江街夜市）— 親民美食與異國料理並存。</li>
+      <li>臨江夜市 — 特色珍珠奶茶與鹹食攤位多元齊全。</li>
+      <li>昆明街夜市 — 夜貓子最愛，深夜美食聚集地。</li>
+      <li>華西街觀光夜市 — 蛇肉料理特色，兼有傳統小吃攤。</li>
+      <li>寧夏市場 — 新鮮海產與現炒小吃，一嘗台灣夜市美味。</li>
+    </ul>
+  </section>
+
+  <!-- 4 key info -->
+  <section class="info-blocks" aria-label="台北重要資訊">
+    <article class="info-block" tabindex="0">
+      <h3>台北歷史</h3>
+      <p>台北自清代設府以來，已成為北台灣的政經和文化重鎮。日治時期導入現代都市規劃，留下總統府、中山堂等殖民建築。1949年中華民國政府遷台後，台北迅速發展為多元都市。走在大稻埕、艋舺等老街區，仍可感受到時代的變遷與歷史軌跡。</p>
+    </article>
+    <article class="info-block" tabindex="0">
+      <h3>台北文化</h3>
+      <p>台北展現台灣多元文化的精采融合。廟宇、茶藝、原住民工藝與新潮設計、音樂創作共存。每年舉辦夜市美食節、燈會、文創市集等活動，熱鬧非凡。從傳統表演藝術到當代展覽，無論是西門町的流行次文化還是華山的藝文空間，都讓旅人細細品味台北的文化內涵。</p>
+    </article>
+    <article class="info-block" tabindex="0">
+      <h3>台北景點</h3>
+      <p>台北擁有豐富的觀光資源，包括地標101大樓、國立故宮博物院、龍山寺、陽明山等。信義區熱鬧時尚，北投則因溫泉聞名。士林夜市、饒河街夜市匯聚美食，小巨蛋和華山文創園區則滿足音樂及藝術愛好者。除此之外，象山、貓空纜車等自然景點也適合全家郊遊。</p>
+    </article>
+    <article class="info-block" tabindex="0">
+      <h3>台北實用資訊</h3>
+      <p>造訪台北交通便捷，捷運、公車路網密集，建議購買悠遊卡或一卡通更方便。市區四季溫暖潮濕，春秋最適合旅遊。多數餐廳和商場支援信用卡及電子支付，但夜市和部分小店仍需現金。免費Wi-Fi遍布主要區域。旅客服務中心、指標英文友善，國際旅客溝通無虞。</p>
+    </article>
+  </section>
+
+  <!-- 台北市地圖 -->
+  <section class="map-container" aria-label="台北市地圖">
+    <iframe 
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3629.728531432212!2d121.56542181498994!3d25.032969983973197!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3442a9784c6dd299%3A0x846689fae06dd0ce!2z5Y-w5YyX5biC5p2x5Y2A!5e0!3m2!1szh-TW!2stw!4v1680403111441!5m2!1szh-TW!2stw" 
+      loading="lazy" allowfullscreen title="Taipei city map">
+    </iframe>
+  </section>
+
+  <!-- 實用網站連結 -->
+  <section class="useful-links" aria-label="台北旅遊實用網站連結">
+    <h2>實用網站連結</h2>
+    <ul>
+      <li><a href="https://www.travel.taipei/zh-tw" target="_blank" rel="noopener">台北旅遊網（官方）</a></li>
+      <li><a href="https://www.taiwan.net.tw/" target="_blank" rel="noopener">交通部觀光署台灣旅遊資訊</a></li>
+      <li><a href="https://www.metro.taipei/" target="_blank" rel="noopener">台北捷運官方網站</a></li>
+      <li><a href="https://www.ubike.com.tw/" target="_blank" rel="noopener">YouBike微笑單車（台北市公共自行車）</a></li>
+      <li><a href="https://www.ttcsec.gov.taipei/" target="_blank" rel="noopener">台北市立動物園</a></li>
+      <li><a href="https://www.npm.gov.tw/" target="_blank" rel="noopener">國立故宮博物院</a></li>
+      <li><a href="https://www.taiwantrip.com.tw/Frontend/" target="_blank" rel="noopener">台灣好行旅遊公車</a></li>
+      <li><a href="https://guidetaipei.youbike.com.tw/" target="_blank" rel="noopener">台北單車旅遊地圖</a></li>
+    </ul>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-left">
+        <a href="https://www.facebook.com/danwong0208" target="_blank" rel="noopener" aria-label="Facebook">
+          <i class="fab fa-facebook-f"></i>
+        </a>
+        <a href="https://www.instagram.com/danwong28/" target="_blank" rel="noopener" aria-label="Instagram">
+          <i class="fab fa-instagram"></i>
+        </a>
+        <a href="https://www.youtube.com/@DanWong0208" target="_blank" rel="noopener" aria-label="YouTube">
+          <i class="fab fa-youtube"></i>
+        </a>
+      </div>
+      <div class="footer-right">
+        <a href="#" id="aboutUsBtn" aria-haspopup="dialog" aria-controls="aboutUsModal">About Us</a> |
+        <a href="mailto:danwong0208@gmail.com" aria-label="Contact email">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">Copyright by SCOPE Project 2025</div>
+  </footer>
+
+  <!-- Back to Top Button -->
+  <button id="backToTop" aria-label="回到頂部"><i class="fas fa-arrow-up"></i></button>
+
+  <!-- About Us Modal -->
+  <div id="aboutUsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true" tabindex="-1">
+    <div class="modal-content">
+      <button class="close-btn" id="closeModalBtn" aria-label="Close About Us">&times;</button>
+      <h2 id="modalTitle">Welcome to ViaCityGo!</h2>
+      <p>
+        Hello and thank you for visiting ViaCityGo, your source for inspiration and tips to explore the world’s most exciting destinations. Whether you are planning your first trip or your next adventure, our curated guides and travel stories will help you discover unique experiences and create unforgettable memories.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const hamburger = document.getElementById('hamburger');
+    const menuList = document.getElementById('menu-list');
+    hamburger.addEventListener('click', () => {
+      const expanded = hamburger.getAttribute('aria-expanded') === 'true';
+      hamburger.setAttribute('aria-expanded', !expanded);
+      hamburger.classList.toggle('active');
+      menuList.classList.toggle('show');
+    });
+    const backToTop = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      backToTop.style.display = window.scrollY > 260 ? 'flex' : 'none';
+    });
+    backToTop.addEventListener('click', () => window.scrollTo({top:0, behavior:"smooth"}));
+    const aboutUsBtn = document.getElementById('aboutUsBtn');
+    const aboutUsModal = document.getElementById('aboutUsModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    function openModal() {
+      aboutUsModal.classList.add('show');
+      aboutUsModal.setAttribute('aria-hidden', 'false');
+      aboutUsModal.focus();
+    }
+    function closeModal() {
+      aboutUsModal.classList.remove('show');
+      aboutUsModal.setAttribute('aria-hidden', 'true');
+      aboutUsBtn.focus();
+    }
+    aboutUsBtn.addEventListener('click', (e) => { e.preventDefault(); openModal(); });
+    closeModalBtn.addEventListener('click', closeModal);
+    aboutUsModal.addEventListener('click', (e) => { if(e.target===aboutUsModal) closeModal(); });
+    document.addEventListener('keydown', e => { if(e.key==='Escape' && aboutUsModal.classList.contains('show')) closeModal(); });
+
+    const contactLink = document.querySelector('a[href^="mailto:"]');
+if (contactLink) {
+  contactLink.addEventListener('click', function(e) {
+    setTimeout(() => {
+      if (navigator.clipboard) {
+        if (confirm('若未啟動郵件程式，是否要複製信箱？')) {
+          navigator.clipboard.writeText('danwong0208@gmail.com');
+          alert('已複製信箱到剪貼簿！');
+        }
+      } else {
+        alert('若未啟動郵件程式，請手動複製信箱：danwong0208@gmail.com');
+      }
+    }, 600);
+  });
+}
+
+  </script>
+</body>
+</html>

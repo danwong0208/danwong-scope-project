@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ViaCityGo</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" />
+  <style>
+    html {
+  scroll-behavior: smooth;
+}
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans TC', 'Arial', sans-serif;
+      background: #fff;
+      color: #222;
+      padding-top: 148px; /* top-bar(40) + logo(60) + top-menu(48) */
+    }
+
+    /* Top Bar Text Scrolling */
+    .top-bar {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 40px;
+      background: #111;
+      color: #fff;
+      overflow: hidden;
+      font-size: 0.88rem;
+      z-index: 1100;
+      line-height: 40px;
+    }
+    .scrolling-text {
+      white-space: nowrap;
+      display: inline-block;
+      position: absolute;
+      will-change: transform;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: scrolling 30s linear infinite;
+      font-size: 1rem;
+      line-height: 40px;
+    }
+    @keyframes scrolling {
+      0% { left: 55%; transform: translateX(-55%); }
+      100% { left: -80%; transform: translateX(0); }
+    }
+
+    /* Center Logo */
+    .center-logo {
+  position: fixed;
+  top: 40px;
+  left: 0;
+  width: 100%;
+  height: 60px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #fff;
+  z-index: 1095;
+}
+.center-logo a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+.center-logo img {
+  height: 40px;
+  max-height: 40px;
+  width: auto;
+  max-width: 90%;
+  display: block;
+}
+@media (max-width:700px) {
+  .center-logo img {
+    height: auto;
+    width: 60%;
+    max-height: none;
+    min-height: 32px;
+  }
+}
+
+    /* Top Menu Center Placement */
+    .top-menu {
+      position: fixed;
+      top: 100px;
+      left: 0;
+      width: 100%;
+      height: 48px;
+      background: #f6f6f6;
+      text-align: center;
+      z-index: 1090;
+      display: block;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    .top-menu ul {
+      list-style: none;
+      display: inline-block;
+      padding: 0;
+      margin: 0;
+      vertical-align: middle;
+      height: 100%;
+      overflow-y: auto;
+    }
+    .top-menu li {
+      display: inline-block;
+      margin: 0 18px;
+    }
+    .top-menu a {
+      display: inline-block;
+      line-height: 48px;
+      text-decoration: none;
+      color: #222;
+      font-weight: bold;
+      padding: 0 12px;
+      border-radius: 20px;
+      transition: background 0.3s, color 0.3s;
+    }
+    .top-menu a:hover, .top-menu a:focus {
+      background: #222;
+      color: #fff;
+    }
+
+    /* Mobile Menu - hidden when desktop view  */
+    .hamburger {
+      display: none;
+    }
+
+    /* Mobile Menu Style */
+    @media (max-width: 700px) {
+      .hamburger {
+        display: flex;
+        font-size: 2rem;
+        cursor: pointer;
+        color: #222;
+        background: none;
+        border: none;
+        outline: none;
+        width: 48px;
+        height: 48px;
+        align-items: center;
+        justify-content: center;
+        margin-left: auto;
+        z-index: 1101;
+        padding: 0;
+        line-height: 1;
+      }
+      .hamburger:focus {
+        color: #555;
+      }
+      .hamburger.active::before {
+        content: '✕';
+        font-size: 2.2rem;
+        color: #222;
+        display: block;
+        text-align: center;
+        line-height: 1;
+      }
+      .hamburger.active span { display: none; }
+      .hamburger span { display: block; font-size: 2rem; line-height: 1; }
+
+      .top-menu {
+        display: flex;
+        align-items: center;
+        padding: 0 20px;
+      }
+      .top-menu ul {
+        display: none;
+        flex-direction: column;
+        position: fixed;
+        top: 148px;
+        left: 0;
+        width: 100vw;
+        background: #f6f6f6;
+        border-radius: 0 0 8px 8px;
+        margin: 0;
+        padding: 0;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+        z-index: 1080;
+        max-height: 0;
+        overflow: hidden;
+        overflow-y: auto;
+        transition: max-height 0.3s ease, padding 0.3s ease;
+      }
+      .top-menu ul.show {
+        display: flex;
+        max-height: 999px;
+        padding-top: 8px;
+        padding-bottom: 5px;
+      }
+      .top-menu li {
+        margin: 10px 0;
+        text-align: center;
+        display: block;
+      }
+      .top-menu a {
+        padding: 12px 24px;
+        display: block;
+      }
+    }
+
+    /* Hero Banner Slider */
+    .hero-slider {
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      background: #eee;
+      height: 36vw;
+      max-height: 420px;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .slider-track {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      transition: transform 0.5s;
+    }
+    .slide {
+      width: 100%;
+      flex-shrink: 0;
+      position: relative;
+      cursor: pointer;
+      opacity: 0.92;
+      transition: opacity 0.3s;
+    }
+    .slide:hover { opacity: 1; }
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .slide-caption {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      color: white;
+      text-align: left;
+      padding: 20px;
+      font-size: 1.7rem;
+      font-weight: bold;
+    }
+    .slider-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      background: rgba(33,33,33,0.6);
+      color: #fff;
+      border: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 24px;
+      cursor: pointer;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+      font-size: 2rem;
+    }
+    .slider-btn:hover {
+      opacity: 1;
+      background: rgba(33,33,33,0.95);
+    }
+    .prev { left: 12px; }
+    .next { right: 12px; }
+
+    /* Website Intro */
+    .intro-text {
+      padding: 32px 5vw 24px;
+      text-align: center;
+      font-size: 1rem;
+      color: #444;
+    }
+
+    /* --- Square Banner: 2x2 desktop, 1x4 mobile --- */
+    .square-banners {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 18px;
+      justify-content: center;
+      margin: 0 auto 32px;
+      padding: 0 2vw;
+      width: 100%;
+      max-width: 1280px;
+    }
+    .square-banner {
+      background: #f6f6f6;
+      border-radius: 18px;
+      overflow: hidden;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      box-shadow: 0 2px 10px rgba(28,28,28,0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      position: relative;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .square-banner a {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      color: inherit;
+      text-decoration: none;
+    }
+    .square-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      aspect-ratio: 1 / 1;
+      background: #eee;
+      display: block;
+      transition: transform 0.2s;
+    }
+    .sq-caption {
+      padding: 18px 20px 12px 20px;
+      font-size: 2rem;
+      background: #fff9;
+      font-weight: bold;
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+    }
+    .square-banner:hover img { transform: scale(1.025);}
+    .square-banner:hover, .square-banner:focus {
+      box-shadow: 0 4px 18px rgba(22,22,99,0.14);
+      transform: translateY(-2px);
+    }
+    @media (max-width: 640px) {
+      .square-banners {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(4, 1fr);
+        max-width: 95vw;
+        gap: 14px;
+      }
+      .sq-caption {
+        font-size: 1.15rem;
+        padding: 10px 12px 7px 12px;
+      }
+    }
+
+    /* IG slider */
+    .ig-slider {
+      padding: 16px 0;
+      background: #222;
+      width: 100%;
+      overflow: hidden;
+    }
+    .ig-title {
+      color: #fff;
+      font-size: 90%;
+      font-weight: bold;
+      text-align: center;
+      margin: 8px 0 12px 0;
+      letter-spacing: 0.8px;
+      user-select: none;
+    }
+    @media (max-width: 640px) {
+      .ig-title {
+        font-size: 1.15rem;
+        margin: 20px 0 6px 0;
+      }
+    }
+    .ig-track {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+    .ig-img {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+      width: 22vw;
+      min-width: 140px;
+      max-width: 218px;
+      min-height: 140px;
+      max-height: 218px;
+      background: #fff;
+      border-radius: 9px;
+      box-shadow: 0 2px 8px rgba(20,20,20,0.1);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .ig-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 9px;
+      transition: opacity 0.6s ease-in-out;
+      position: absolute;
+      top: 0; left: 0;
+    }
+    @media (max-width: 800px) {
+      .ig-img {
+        width: 35vw;
+        min-width: 80px;
+        max-width: 120px;
+        min-height: 80px;
+        max-height: 120px;
+      }
+    }
+
+    /* Footer */
+    footer {
+      background: #111;
+      color: #fff;
+      width: 100%;
+      padding-top: 16px;
+      font-size: 1rem;
+      margin-top: 28px;
+    }
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 6vw;
+    }
+    .footer-left a, .footer-right a {
+      color: #fff;
+      padding: 0 10px;
+      font-size: 1.2rem;
+      transition: color 0.2s;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .footer-left a:hover {
+      color: #ff8f1f;
+    }
+    .footer-right { font-size: 1rem;}
+    .footer-bottom {
+      text-align: center;
+      font-size: 0.95rem;
+      margin-top: 14px;
+      padding-bottom: 10px;
+      color: #bbb;
+    }
+
+    /* Responsive */
+    @media (max-width:700px) {
+      .slide-caption { font-size: 1.07rem; padding: 12px;}
+      .intro-text { font-size: 1.02rem; }
+      .footer-content { flex-direction: column; gap: 8px; }
+    }
+    @media (max-width:600px) {
+      .slider-btn { width: 38px; height: 38px; font-size: 1.3rem; }
+      .slide-caption { font-size: 1rem; }
+    }
+
+    /* Back to Top Button */
+    #backToTop {
+      position: fixed;
+      right: 28px;
+      bottom: 34px;
+      width: 48px;
+      height: 48px;
+      background: #222;
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.13);
+      z-index: 2000;
+      cursor: pointer;
+      transition: opacity 0.3s, background 0.2s;
+      opacity: 0.8;
+    }
+    #backToTop:hover, #backToTop:focus {
+      background: #ff8f1f;
+      opacity: 1;
+      outline: none;
+    }
+    @media (max-width: 700px) {
+      #backToTop {
+        width: 38px;
+        height: 38px;
+        right: 14px;
+        bottom: 16px;
+        font-size: 1.3rem;
+      }
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 3000;
+      left: 0; top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.5);
+      backdrop-filter: blur(2px);
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      box-sizing: border-box;
+    }
+    .modal.show {
+      display: flex;
+    }
+    .modal-content {
+      background-color: #fff;
+      padding: 20px 30px;
+      border-radius: 10px;
+      max-width: 480px;
+      width: 90%;
+      position: relative;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      font-size: 1rem;
+      color: #222;
+      line-height: 1.5;
+      font-family: 'Arial', sans-serif;
+    }
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      background: transparent;
+      border: none;
+      font-size: 2rem;
+      color: #666;
+      cursor: pointer;
+      line-height: 1;
+      font-weight: bold;
+      transition: color 0.3s;
+    }
+    .close-btn:hover,
+    .close-btn:focus {
+      color: #ff8f1f;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar Text Scrolling -->
+  <div class="top-bar">
+    <div class="scrolling-text">
+      歡迎來到我們的旅行網站。探索世界，分享旅程，尋找靈感，規劃完美的旅行路線。
+    </div>
+  </div>
+
+  <!-- Center Logo -->
+  <div class="center-logo">
+  <a href="./Home.html">
+    <img src="./logo-1.png" alt="Site Logo" />
+  </a>
+</div>
+
+  <!-- Top Menu and Hamburger Menu -->
+  <nav class="top-menu" role="navigation" aria-label="主選單">
+    <ul id="menu-list">
+      <li><a href="Home.html">Home</a></li>
+      <li><a href="Tokyo.html">Tokyo</a></li>
+      <li><a href="Taipei.html">Taipei</a></li>
+      <li><a href="London.html">London</a></li>
+      <li><a href="New York.html">New York</a></li>
+    </ul>
+    <button
+      class="hamburger"
+      id="hamburger"
+      aria-controls="menu-list"
+      aria-expanded="false"
+      aria-label="切換選單"
+    >
+      <span>&#9776;</span>
+    </button>
+  </nav>
+
+  <!-- Hero Banner Slider -->
+  <section class="hero-slider">
+    <button class="slider-btn prev" aria-label="上一張"><i class="fas fa-chevron-left"></i></button>
+    <div class="slider-track">
+      <div class="slide" data-link="./Tokyo.html">
+        <img src="./Tokyo/Tokyo hero banner.jpg" alt="Tokyo" />
+        <div class="slide-caption">東京 Tokyo</div>
+      </div>
+      <div class="slide" data-link="./Taipei.html">
+        <img src="./Taipei/Taipei hero banner.jpg" alt="Taipei" />
+        <div class="slide-caption">台北 Taipei</div>
+      </div>
+      <div class="slide" data-link="./London.html">
+        <img src="./London/London hero banner.jpg" alt="London" />
+        <div class="slide-caption">倫敦 London</div>
+      </div>
+      <div class="slide" data-link="./New York.html">
+        <img src="./New York/New York hero banner.jpg" alt="New York" />
+        <div class="slide-caption">紐約 New York</div>
+      </div>
+    </div>
+    <button class="slider-btn next" aria-label="下一張"><i class="fas fa-chevron-right"></i></button>
+  </section>
+
+  <!-- Website Intro -->
+  <section class="intro-text">
+    <div>
+      歡迎來到 Via City Go 旅行網站！探索世界每個精彩角落，<br>
+      無論是東京的時尚，台北的美食，倫敦的歷史，還是紐約的活力，<br>
+      我們都為你整理了第一手旅遊資訊與靈感。<br>
+      這裡你可以找到獨特旅遊推薦、行程規劃點子、當地美圖佳片與真實體驗。<br>
+      跟我們一起開啟嶄新的冒險旅程，每個目的地都等你親自去發掘與感受！
+    </div>
+  </section>
+
+  <!-- --- Square Banner --- -->
+  <section class="square-banners">
+    <div class="square-banner">
+      <a href="./Tokyo.html#blog-section">
+        <img src="./Tokyo/Tokyo dining.jpg" alt="Tokyo Food" />
+        <div class="sq-caption">東京美食攻略</div>
+      </a>
+    </div>
+    <div class="square-banner">
+      <a href="./Taipei.html#blog-section">
+        <img src="./Taipei/Taipei night market.jpg" alt="Taipei Night Market" />
+        <div class="sq-caption">台北夜市精選</div>
+      </a>
+    </div>
+    <div class="square-banner">
+      <a href="./London.html#blog-section">
+        <img src="./London/London Eye.jpg" alt="London Sights" />
+        <div class="sq-caption">倫敦必去景點</div>
+      </a>
+    </div>
+    <div class="square-banner">
+      <a href="./New York.html#blog-section">
+        <img src="./New York/NY shopping.jpg" alt="NY Shopping" />
+        <div class="sq-caption">紐約購物天堂</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- IG images slider with title -->
+  <section class="ig-slider" aria-label="Instagram photo slider">
+    <div class="ig-title">Your Adventure Belongs Here - Tag Us & Get Featured!</div>
+    <div class="ig-track">
+      <div class="ig-img" id="ig1"></div>
+      <div class="ig-img" id="ig2"></div>
+      <div class="ig-img" id="ig3"></div>
+      <div class="ig-img" id="ig4"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-left">
+        <a href="https://www.facebook.com/danwong0208" target="_blank" rel="noopener" aria-label="Facebook">
+          <i class="fab fa-facebook-f"></i>
+        </a>
+        <a href="https://www.instagram.com/danwong28/" target="_blank" rel="noopener" aria-label="Instagram">
+          <i class="fab fa-instagram"></i>
+        </a>
+        <a href="https://www.youtube.com/@DanWong0208" target="_blank" rel="noopener" aria-label="YouTube">
+          <i class="fab fa-youtube"></i>
+        </a>
+      </div>
+      <div class="footer-right">
+        <a href="#" id="aboutUsBtn" aria-haspopup="dialog" aria-controls="aboutUsModal">About Us</a> | 
+        <a href="mailto:danwong0208@gmail.com" aria-label="Contact email">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">Copyright by SCOPE Project 2025</div>
+  </footer>
+
+  <!-- Back to Top Button -->
+  <button id="backToTop" aria-label="回到頂部">
+    <i class="fas fa-arrow-up"></i>
+  </button>
+
+  <!-- About Us Modal -->
+  <div id="aboutUsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true" tabindex="-1">
+    <div class="modal-content">
+      <button class="close-btn" id="closeModalBtn" aria-label="Close About Us">&times;</button>
+      <h2 id="modalTitle">Welcome to ViaCityGo!</h2>
+      <p>
+        Hello and thank you for visiting ViaCityGo, your source for inspiration and tips to explore the world’s most exciting destinations. Whether you are planning your first trip or your next adventure, our curated guides and travel stories will help you discover unique experiences and create unforgettable memories.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // Hamburger menu options
+    const hamburger = document.getElementById('hamburger');
+    const menuList = document.getElementById('menu-list');
+    hamburger.addEventListener('click', () => {
+      const expanded = hamburger.getAttribute('aria-expanded') === 'true';
+      hamburger.setAttribute('aria-expanded', !expanded);
+      hamburger.classList.toggle('active');
+      menuList.classList.toggle('show');
+    });
+
+    // Hero Slider
+    document.addEventListener('DOMContentLoaded', () => {
+  const slides = document.querySelectorAll('.slide');
+  const sliderTrack = document.querySelector('.slider-track');
+  const heroSlider = document.querySelector('.hero-slider');
+  let currentSlide = 0;
+  let sliderTimer = null;
+  const SLIDE_TIME = 3800;
+
+  function updateSlider() {
+    sliderTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+  }
+
+  function goToSlide(idx) {
+    currentSlide = (idx + slides.length) % slides.length;
+    updateSlider();
+  }
+
+  function nextSlide() {
+    goToSlide(currentSlide + 1);
+  }
+  function prevSlide() {
+    goToSlide(currentSlide - 1);
+  }
+
+  document.querySelector('.next').onclick = nextSlide;
+  document.querySelector('.prev').onclick = prevSlide;
+
+  slides.forEach(el =>
+    el.addEventListener('click', () => {
+      window.location = el.dataset.link;
+    })
+  );
+
+  function startAutoSlider() {
+    if (!sliderTimer) {
+      sliderTimer = setInterval(nextSlide, SLIDE_TIME);
+    }
+  }
+
+  function stopAutoSlider() {
+    if (sliderTimer) {
+      clearInterval(sliderTimer);
+      sliderTimer = null;
+    }
+  }
+
+  heroSlider.addEventListener('mouseenter', stopAutoSlider);
+  heroSlider.addEventListener('mouseleave', startAutoSlider);
+
+  // 頁面載入即啟動自動輪播
+  startAutoSlider();
+});
+
+
+    // IG Slider with Fade Effect
+    const igImgElements = [
+      document.getElementById('ig1'),
+      document.getElementById('ig2'),
+      document.getElementById('ig3'),
+      document.getElementById('ig4')
+    ];
+
+    const igImageUrls = [
+      './IG/IG1.jpg',
+      './IG/IG2.jpg',
+      './IG/IG3.jpg',
+      './IG/IG4.jpg',
+      './IG/IG5.jpg',
+      './IG/IG6.jpg',
+      './IG/IG7.jpg',
+      './IG/IG8.jpg',
+      './IG/IG9.jpg',
+      './IG/IG10.jpg',
+      './IG/IG11.jpg',
+      './IG/IG12.jpg'
+    ];
+
+    let igBaseIndex = 0;
+
+    function fadeToImages() {
+      for (let i = 0; i < 4; i++) {
+        const imgElement = igImgElements[i];
+        const newImgSrc = igImageUrls[(igBaseIndex + i) % igImageUrls.length];
+
+        const currentImg = imgElement.querySelector('img');
+        if (!currentImg) {
+          const img = document.createElement('img');
+          img.src = newImgSrc;
+          img.style.opacity = 0;
+          imgElement.appendChild(img);
+          setTimeout(() => { img.style.opacity = 1; }, 10);
+        } else if (currentImg.src !== newImgSrc) {
+          currentImg.style.opacity = 0;
+          setTimeout(() => {
+            currentImg.src = newImgSrc;
+            currentImg.style.opacity = 1;
+          }, 600);
+        }
+      }
+      igBaseIndex = (igBaseIndex + 1) % igImageUrls.length;
+    }
+    setInterval(fadeToImages, 4800);
+    fadeToImages();
+
+    // Back to Top Button
+    const backToTop = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 260) {
+        backToTop.style.display = 'flex';
+      } else {
+        backToTop.style.display = 'none';
+      }
+    });
+    backToTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // About Us Modal
+    const aboutUsBtn = document.getElementById('aboutUsBtn');
+    const aboutUsModal = document.getElementById('aboutUsModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    function openModal() {
+      aboutUsModal.classList.add('show');
+      aboutUsModal.setAttribute('aria-hidden', 'false');
+      aboutUsModal.focus();
+    }
+    function closeModal() {
+      aboutUsModal.classList.remove('show');
+      aboutUsModal.setAttribute('aria-hidden', 'true');
+      aboutUsBtn.focus();
+    }
+
+    aboutUsBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openModal();
+    });
+
+    closeModalBtn.addEventListener('click', closeModal);
+
+    aboutUsModal.addEventListener('click', (e) => {
+      if (e.target === aboutUsModal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && aboutUsModal.classList.contains('show')) {
+        closeModal();
+      }
+    });
+
+    const contactLink = document.querySelector('a[href^="mailto:"]');
+if (contactLink) {
+  contactLink.addEventListener('click', function(e) {
+    setTimeout(() => {
+      if (navigator.clipboard) {
+        if (confirm('若未啟動郵件程式，是否要複製信箱？')) {
+          navigator.clipboard.writeText('danwong0208@gmail.com');
+          alert('已複製信箱到剪貼簿！');
+        }
+      } else {
+        alert('若未啟動郵件程式，請手動複製信箱：danwong0208@gmail.com');
+      }
+    }, 600);
+  });
+}
+
+  </script>
+</body>
+</html>
